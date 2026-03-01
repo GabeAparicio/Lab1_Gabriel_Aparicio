@@ -123,7 +123,9 @@ struct ContentView: View {
     private func startNewRound() {
         secondsLeft = 5
         didAnswerThisRound = false
-        currentNumber = Int.random(in: 2...200)
+        withAnimation(.easeInOut(duration: 0.2)) {
+            currentNumber = Int.random(in: 2...200)
+        }
         showMark = false
     }
 
