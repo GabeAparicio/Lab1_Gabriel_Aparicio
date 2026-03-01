@@ -40,7 +40,8 @@ struct ContentView: View {
             Spacer()
 
             Text("\(currentNumber)")
-                .font(.system(size: 64, weight: .light))
+                .font(.system(size: 72, weight: .thin))
+                .monospacedDigit()
                 .padding(.top, 30)
 
             Text("Time left: \(secondsLeft)s")
