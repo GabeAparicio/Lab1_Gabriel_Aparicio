@@ -62,40 +62,26 @@ struct ContentView: View {
                 .padding(.horizontal)
 
             VStack(spacing: 18) {
-                Button {
+                ChoiceButton(
+                    title: "Prime",
+                    background: .blue,
+                    disabled: didAnswerThisRound,
+                    showMark: showChoiceMarks,
+                    markSystemName: correctIsPrime ? "checkmark.circle.fill" : "xmark.circle.fill",
+                    markColor: correctIsPrime ? .green : .red
+                ) {
                     userAnswered(isPrimeChoice: true)
-                } label: {
-                    HStack {
-                        Text("Prime")
-                        Spacer()
-                        if showChoiceMarks {
-                            Image(systemName: correctIsPrime ? "checkmark.circle.fill" : "xmark.circle.fill")
-                                .foregroundColor(correctIsPrime ? .green : .red)
-                        }
-                    }
-                    .font(.system(size: 22, weight: .medium))
-                    .frame(maxWidth: .infinity)
-                    .padding()
-                    .background(Color.blue.opacity(0.2))
-                    .cornerRadius(12)
                 }
 
-                Button {
+                ChoiceButton(
+                    title: "Not Prime",
+                    background: .orange,
+                    disabled: didAnswerThisRound,
+                    showMark: showChoiceMarks,
+                    markSystemName: correctIsPrime ? "xmark.circle.fill" : "checkmark.circle.fill",
+                    markColor: correctIsPrime ? .red : .green
+                ) {
                     userAnswered(isPrimeChoice: false)
-                } label: {
-                    HStack {
-                        Text("Not Prime")
-                        Spacer()
-                        if showChoiceMarks {
-                            Image(systemName: correctIsPrime ? "xmark.circle.fill" : "checkmark.circle.fill")
-                                .foregroundColor(correctIsPrime ? .red : .green)
-                        }
-                    }
-                    .font(.system(size: 22, weight: .medium))
-                    .frame(maxWidth: .infinity)
-                    .padding()
-                    .background(Color.orange.opacity(0.2))
-                    .cornerRadius(12)
                 }
             }
             .padding(.horizontal)
@@ -257,6 +243,35 @@ struct ContentView: View {
     }
 
 
+}
+private struct ChoiceButton: View {
+    let title: String
+    let background: Color
+    let disabled: Bool
+    let showMark: Bool
+    let markSystemName: String
+    let markColor: Color
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack {
+                Text(title)
+                Spacer()
+                if showMark {
+                    Image(systemName: markSystemName)
+                        .foregroundColor(markColor)
+                }
+            }
+            .font(.system(size: 22, weight: .medium))
+            .frame(maxWidth: .infinity)
+            .padding()
+            .background(background.opacity(0.2))
+            .cornerRadius(12)
+        }
+        .disabled(disabled)
+        .opacity(disabled ? 0.6 : 1.0)
+    }
 }
 
 private extension Int {
