@@ -50,6 +50,13 @@ struct ContentView: View {
             ProgressView(value: Double(secondsLeft), total: 5)
                 .padding(.horizontal)
                 .padding(.bottom, 6)
+            Text("Tap Prime or Not Prime before time runs out. No tap counts as a wrong answer.")
+                .font(.system(size: 13))
+                .opacity(0.6)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal)
 
             VStack(spacing: 18) {
                 Button {
