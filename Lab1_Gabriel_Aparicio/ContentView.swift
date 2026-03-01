@@ -124,6 +124,7 @@ struct ContentView: View {
     // MARK: - Timer / Round Logic
 
     private func handleTimerTick() {
+        if showSummaryAlert { return }
         // Count down each second
         if secondsLeft > 0 {
             secondsLeft -= 1
