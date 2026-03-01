@@ -128,6 +128,21 @@ struct ContentView: View {
         .onAppear {
             startNewRound()
         }
+        Button("Reset Stats") {
+            correctCount = 0
+            wrongCount = 0
+            attempts = 0
+            showMark = false
+            showChoiceMarks = false
+            didAnswerThisRound = false
+            secondsLeft = 5
+            startNewRound()
+        }
+        .font(.system(size: 16, weight: .medium))
+        .padding(.vertical, 10)
+        .padding(.horizontal, 18)
+        .background(Color.gray.opacity(0.15))
+        .cornerRadius(12)
     }
 
     // MARK: - Timer / Round Logic
