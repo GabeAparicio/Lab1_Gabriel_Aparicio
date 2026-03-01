@@ -92,7 +92,7 @@ struct ContentView: View {
         .onReceive(tick) { _ in
             handleTimerTick()
         }
-        .alert("Results (last 10 attempts)", isPresented: $showSummaryAlert) {
+        .alert("Attempts Summary", isPresented: $showSummaryAlert) {
             Button("OK") { }
         } message: {
             Text("Correct: \(correctCount)\nWrong: \(wrongCount)")
