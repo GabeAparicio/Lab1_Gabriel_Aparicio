@@ -26,6 +26,8 @@ struct ContentView: View {
     @State private var secondsLeft: Int = 5
     @State private var didAnswerThisRound: Bool = false
     @State private var showSummaryAlert: Bool = false
+    @State private var correctInSet: Int = 0
+    @State private var wrongInSet: Int = 0
     
     private var roundInSet: Int {
         let mod = attempts % 10
@@ -132,8 +134,15 @@ struct ContentView: View {
         .alert("Attempts Summary", isPresented: $showSummaryAlert) {
             Button("OK") { }
         } message: {
-            Text("Correct: \(correctCount)\nWrong: \(wrongCount)")
-        }
+            Text("""
+            Last 10 Attempts:
+            Correct: \(correctInSet)
+            Wrong: \(wrongInSet)
+
+            Total:
+            Correct: \(correctCount)
+            Wrong: \(wrongCount)
+            """)        }
         .onAppear {
             startNewRound()
         }
@@ -195,6 +204,10 @@ struct ContentView: View {
         // Alert after every 10 attempts
         if attempts > 0, attempts % 10 == 0 {
             showSummaryAlert = true
+
+            // Reset per-set counters for next group of 10
+            correctInSet = 0
+            wrongInSet = 0
         }
         startNewRound()
     }
@@ -213,8 +226,10 @@ struct ContentView: View {
 
         if wasUserCorrect {
             correctCount += 1
+            correctInSet += 1
         } else {
             wrongCount += 1
+            wrongInSet += 1
         }
 
         attempts += 1
@@ -233,6 +248,7 @@ struct ContentView: View {
         wasUserCorrect = false
         showMark = true
         wrongCount += 1
+        wrongInSet += 1
         attempts += 1
 
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
