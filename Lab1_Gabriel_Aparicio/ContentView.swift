@@ -62,6 +62,7 @@ struct ContentView: View {
 
             if showMark {
                 Image(systemName: wasUserCorrect ? "checkmark.circle.fill" : "xmark.circle.fill")
+                    .foregroundColor(wasUserCorrect ? .green : .red)
                     .font(.system(size: 90, weight: .bold))
                     .padding(.bottom, 30)
             } else {
