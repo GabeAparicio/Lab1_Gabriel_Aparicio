@@ -25,6 +25,11 @@ struct ContentView: View {
     @State private var secondsLeft: Int = 5
     @State private var didAnswerThisRound: Bool = false
     @State private var showSummaryAlert: Bool = false
+    
+    private var roundInSet: Int {
+        let mod = attempts % 10
+        return mod == 0 ? 10 : mod
+    }
 
     // 1-second ticking timer
     private let tick = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
@@ -98,6 +103,10 @@ struct ContentView: View {
                     .frame(height: 90)
                     .padding(.bottom, 30)
             }
+
+            Text("Attempt \(roundInSet) / 10")
+                .font(.system(size: 14))
+                .opacity(0.7)
 
             HStack(spacing: 16) {
                 Text("✅ \(correctCount)")
