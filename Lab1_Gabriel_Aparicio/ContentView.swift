@@ -141,7 +141,7 @@ struct ContentView: View {
         guard !didAnswerThisRound else { return }
         didAnswerThisRound = true
 
-        let actualPrime = isPrime(currentNumber)
+        let actualPrime = currentNumber.isPrime
         wasUserCorrect = (isPrimeChoice == actualPrime)
         showMark = true
 
@@ -172,16 +172,18 @@ struct ContentView: View {
         }
     }
 
-    // MARK: - Prime Logic
 
-    private func isPrime(_ n: Int) -> Bool {
-        if n < 2 { return false }
-        if n == 2 { return true }
-        if n % 2 == 0 { return false }
-        let limit = Int(Double(n).squareRoot())
+}
+
+private extension Int {
+    var isPrime: Bool {
+        if self < 2 { return false }
+        if self == 2 { return true }
+        if self % 2 == 0 { return false }
+        let limit = Int(Double(self).squareRoot())
         if limit < 3 { return true }
         for i in stride(from: 3, through: limit, by: 2) {
-            if n % i == 0 { return false }
+            if self % i == 0 { return false }
         }
         return true
     }
