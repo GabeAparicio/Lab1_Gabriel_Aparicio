@@ -18,6 +18,14 @@ struct ContentView: View {
     @State private var showMark: Bool = false
     @State private var wasUserCorrect: Bool = false
 
+    // Timer / round control
+    @State private var secondsLeft: Int = 5
+    @State private var didAnswerThisRound: Bool = false
+    @State private var showSummaryAlert: Bool = false
+
+    // 1-second ticking timer
+    private let tick = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
+
     var body: some View {
         VStack(spacing: 24) {
 
@@ -25,7 +33,11 @@ struct ContentView: View {
 
             Text("\(currentNumber)")
                 .font(.system(size: 64, weight: .light))
-                .padding(.top, 40)
+                .padding(.top, 30)
+
+            Text("Time left: \(secondsLeft)s")
+                .font(.system(size: 18, weight: .regular))
+                .opacity(0.8)
 
             VStack(spacing: 18) {
                 Button {
@@ -43,31 +55,81 @@ struct ContentView: View {
                 }
             }
             .buttonStyle(.plain)
+            .disabled(didAnswerThisRound) // prevents double-taps in same round
 
             Spacer()
 
             if showMark {
                 Image(systemName: wasUserCorrect ? "checkmark.circle.fill" : "xmark.circle.fill")
                     .font(.system(size: 90, weight: .bold))
-                    .padding(.bottom, 40)
+                    .padding(.bottom, 30)
             } else {
-                // Keeps layout consistent even when mark hidden
                 Color.clear
                     .frame(height: 90)
-                    .padding(.bottom, 40)
+                    .padding(.bottom, 30)
             }
 
             HStack(spacing: 16) {
                 Text("✅ \(correctCount)")
                 Text("❌ \(wrongCount)")
+                Text("Attempts: \(attempts)")
             }
             .font(.system(size: 16))
             .padding(.bottom, 16)
         }
         .padding()
+        .onReceive(tick) { _ in
+            handleTimerTick()
+        }
+        .alert("Results (last 10 attempts)", isPresented: $showSummaryAlert) {
+            Button("OK") { }
+        } message: {
+            Text("Correct: \(correctCount)\nWrong: \(wrongCount)")
+        }
+        .onAppear {
+            startNewRound()
+        }
     }
 
+    // MARK: - Timer / Round Logic
+
+    private func handleTimerTick() {
+        // Count down each second
+        if secondsLeft > 0 {
+            secondsLeft -= 1
+        }
+
+        // When timer hits 0, advance round
+        if secondsLeft == 0 {
+            // If user didn't answer -> record wrong
+            if !didAnswerThisRound {
+                recordWrongDueToTimeout()
+            }
+            advanceToNextRound()
+        }
+    }
+
+    private func startNewRound() {
+        secondsLeft = 5
+        didAnswerThisRound = false
+        currentNumber = Int.random(in: 2...200)
+        showMark = false
+    }
+
+    private func advanceToNextRound() {
+        // Alert after every 10 attempts
+        if attempts > 0, attempts % 10 == 0 {
+            showSummaryAlert = true
+        }
+        startNewRound()
+    }
+
+    // MARK: - User Actions
+
     private func userAnswered(isPrimeChoice: Bool) {
+        guard !didAnswerThisRound else { return }
+        didAnswerThisRound = true
+
         let actualPrime = isPrime(currentNumber)
         wasUserCorrect = (isPrimeChoice == actualPrime)
         showMark = true
@@ -80,13 +142,26 @@ struct ContentView: View {
 
         attempts += 1
 
-        // Next number (we’ll add timer logic later)
-        currentNumber = Int.random(in: 2...200)
-        // Hide mark shortly after (optional)
+        // Show mark briefly, but DO NOT skip to next number immediately.
+        // The timer will advance the round when it reaches 0.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+            // keep mark visible for a moment (optional), then hide
+            showMark = false
+        }
+    }
+
+    private func recordWrongDueToTimeout() {
+        wasUserCorrect = false
+        showMark = true
+        wrongCount += 1
+        attempts += 1
+
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
             showMark = false
         }
     }
+
+    // MARK: - Prime Logic
 
     private func isPrime(_ n: Int) -> Bool {
         if n < 2 { return false }
