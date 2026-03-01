@@ -2,7 +2,10 @@
 //  ContentView.swift
 //  Lab1_Gabriel_Aparicio
 //
+//  Assignment 01
 //  Created by Gabriel Aparicio
+//  Student ID: 101419420
+//  COMP 3097 - Mobile Application Dev
 //
 
 import SwiftUI
