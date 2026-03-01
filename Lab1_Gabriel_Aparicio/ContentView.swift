@@ -14,6 +14,8 @@ struct ContentView: View {
     @State private var correctCount: Int = 0
     @State private var wrongCount: Int = 0
     @State private var attempts: Int = 0
+    @State private var showChoiceMarks: Bool = false
+    @State private var correctIsPrime: Bool = false
 
     // UI feedback
     @State private var showMark: Bool = false
@@ -44,28 +46,42 @@ struct ContentView: View {
                 Button {
                     userAnswered(isPrimeChoice: true)
                 } label: {
-                    Text("Prime")
-                        .font(.system(size: 22, weight: .medium))
-                        .frame(maxWidth: .infinity)
-                        .padding()
-                        .background(Color.blue.opacity(0.2))
-                        .cornerRadius(12)
+                    HStack {
+                        Text("Prime")
+                        Spacer()
+                        if showChoiceMarks {
+                            Image(systemName: correctIsPrime ? "checkmark.circle.fill" : "xmark.circle.fill")
+                                .foregroundColor(correctIsPrime ? .green : .red)
+                        }
+                    }
+                    .font(.system(size: 22, weight: .medium))
+                    .frame(maxWidth: .infinity)
+                    .padding()
+                    .background(Color.blue.opacity(0.2))
+                    .cornerRadius(12)
                 }
 
                 Button {
                     userAnswered(isPrimeChoice: false)
                 } label: {
-                    Text("Not Prime")
-                        .font(.system(size: 22, weight: .medium))
-                        .frame(maxWidth: .infinity)
-                        .padding()
-                        .background(Color.orange.opacity(0.2))
-                        .cornerRadius(12)
+                    HStack {
+                        Text("Not Prime")
+                        Spacer()
+                        if showChoiceMarks {
+                            Image(systemName: correctIsPrime ? "xmark.circle.fill" : "checkmark.circle.fill")
+                                .foregroundColor(correctIsPrime ? .red : .green)
+                        }
+                    }
+                    .font(.system(size: 22, weight: .medium))
+                    .frame(maxWidth: .infinity)
+                    .padding()
+                    .background(Color.orange.opacity(0.2))
+                    .cornerRadius(12)
                 }
             }
             .padding(.horizontal)
-            .buttonStyle(.plain)
-            .disabled(didAnswerThisRound) // prevents double-taps in same round
+            .disabled(didAnswerThisRound)
+            .opacity(didAnswerThisRound ? 0.6 : 1.0)
 
             Spacer()
 
@@ -123,10 +139,14 @@ struct ContentView: View {
     private func startNewRound() {
         secondsLeft = 5
         didAnswerThisRound = false
+        showMark = false
+        showChoiceMarks = false
+
         withAnimation(.easeInOut(duration: 0.2)) {
             currentNumber = Int.random(in: 2...200)
         }
-        showMark = false
+
+        correctIsPrime = currentNumber.isPrime
     }
 
     private func advanceToNextRound() {
@@ -142,6 +162,7 @@ struct ContentView: View {
     private func userAnswered(isPrimeChoice: Bool) {
         guard !didAnswerThisRound else { return }
         didAnswerThisRound = true
+        showChoiceMarks = true
 
         let actualPrime = currentNumber.isPrime
         wasUserCorrect = (isPrimeChoice == actualPrime)
@@ -164,6 +185,7 @@ struct ContentView: View {
     }
 
     private func recordWrongDueToTimeout() {
+        showChoiceMarks = true
         wasUserCorrect = false
         showMark = true
         wrongCount += 1
