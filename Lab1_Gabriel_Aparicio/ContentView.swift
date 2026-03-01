@@ -7,6 +7,7 @@
 
 import SwiftUI
 internal import Combine
+import UIKit
 
 struct ContentView: View {
     // Game state
@@ -203,6 +204,7 @@ struct ContentView: View {
     private func userAnswered(isPrimeChoice: Bool) {
         guard !didAnswerThisRound else { return }
         didAnswerThisRound = true
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
         showChoiceMarks = true
 
         let actualPrime = currentNumber.isPrime
@@ -226,6 +228,7 @@ struct ContentView: View {
     }
 
     private func recordWrongDueToTimeout() {
+        UINotificationFeedbackGenerator().notificationOccurred(.error)
         showChoiceMarks = true
         wasUserCorrect = false
         showMark = true
