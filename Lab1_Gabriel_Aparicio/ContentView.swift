@@ -128,11 +128,16 @@ struct ContentView: View {
 
         // When timer hits 0, advance round
         if secondsLeft == 0 {
-            // If user didn't answer -> record wrong
             if !didAnswerThisRound {
                 recordWrongDueToTimeout()
+
+                // Give UI time to show ❌ and choice marks before switching numbers
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
+                    advanceToNextRound()
+                }
+            } else {
+                advanceToNextRound()
             }
-            advanceToNextRound()
         }
     }
 
