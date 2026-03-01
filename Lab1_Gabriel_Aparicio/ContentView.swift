@@ -41,6 +41,9 @@ struct ContentView: View {
             Text("Time left: \(secondsLeft)s")
                 .font(.system(size: 18, weight: .regular))
                 .opacity(0.8)
+            ProgressView(value: Double(secondsLeft), total: 5)
+                .padding(.horizontal)
+                .padding(.bottom, 6)
 
             VStack(spacing: 18) {
                 Button {
