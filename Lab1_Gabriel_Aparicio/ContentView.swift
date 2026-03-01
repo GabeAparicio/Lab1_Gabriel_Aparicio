@@ -45,16 +45,25 @@ struct ContentView: View {
                     userAnswered(isPrimeChoice: true)
                 } label: {
                     Text("Prime")
-                        .font(.system(size: 28, weight: .light))
+                        .font(.system(size: 22, weight: .medium))
+                        .frame(maxWidth: .infinity)
+                        .padding()
+                        .background(Color.blue.opacity(0.2))
+                        .cornerRadius(12)
                 }
 
                 Button {
                     userAnswered(isPrimeChoice: false)
                 } label: {
-                    Text("not Prime")
-                        .font(.system(size: 28, weight: .light))
+                    Text("Not Prime")
+                        .font(.system(size: 22, weight: .medium))
+                        .frame(maxWidth: .infinity)
+                        .padding()
+                        .background(Color.orange.opacity(0.2))
+                        .cornerRadius(12)
                 }
             }
+            .padding(.horizontal)
             .buttonStyle(.plain)
             .disabled(didAnswerThisRound) // prevents double-taps in same round
 
